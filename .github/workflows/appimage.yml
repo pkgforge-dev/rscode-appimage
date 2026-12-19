@@ -1,0 +1,100 @@
+name: RSCode AppImage
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Check upstream RSCode releases every 6 hours
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Upstream RSCode version without leading v (empty = latest stable)"
+        required: false
+        default: ""
+
+jobs:
+  prepare:
+    name: Resolve upstream version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      build: ${{ steps.resolve.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Resolve latest upstream release
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -eu
+          version="${INPUT_VERSION#v}"
+          if [ -z "$version" ]; then
+            tag=$(gh api repos/rokartur/rscode/releases/latest --jq '.tag_name')
+            version="${tag#v}"
+          fi
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "ERROR: could not resolve upstream RSCode release" >&2
+            exit 1
+          fi
+          current=$(cat LATEST_VERSION 2>/dev/null | tr -d '[:space:]' || true)
+          build=true
+          if [ "$EVENT_NAME" = "schedule" ] && [ "$version" = "$current" ]; then
+            build=false
+            echo "RSCode $version is already packaged (LATEST_VERSION=$current); skipping."
+          else
+            echo "Building RSCode $version"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: "${{ matrix.name }} (${{ matrix.arch }})"
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      matrix:
+        include:
+          - { runs-on: ubuntu-24.04, name: Build AppImage, arch: x86_64 }
+          - { runs-on: ubuntu-24.04-arm, name: Build AppImage, arch: aarch64 }
+    container: ghcr.io/pkgforge-dev/archlinux:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Preparing Container
+        uses: pkgforge-dev/anylinux-setup-action@ba7321e11074f9e387a0634e653d09b115d576cd # v6
+      - name: Install Dependencies
+        run: /bin/sh ./get-dependencies.sh
+      - name: Make AppImage
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: /bin/sh ./make-appimage.sh
+      - name: Upload artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: AppImage-${{ matrix.arch }}
+          path: dist
+
+  release:
+    name: Release AppImage
+    if: >-
+      ${{ needs.prepare.outputs.build == 'true'
+      && needs.build.result == 'success'
+      && github.ref_name == 'main' }}
+    needs: [prepare, build]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: AppImage-*
+          merge-multiple: true
+      - name: Release AppImage
+        uses: pkgforge-dev/make-stable-appimage-release@4ed3d48ccb065352b6e6c0db6d39885b201c54a0 # v1.1

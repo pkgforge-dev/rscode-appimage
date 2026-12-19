@@ -1,0 +1,8 @@
+# Local build output
+dist/
+AppDir/
+*.AppImage
+*.AppImage.zsync
+*.tar.gz
+appinfo
+/squashfs-root/
