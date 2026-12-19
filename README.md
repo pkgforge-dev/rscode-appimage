@@ -31,8 +31,8 @@ chmod +x RSCode-*-anylinux-x86_64.AppImage
 
 - Works without FUSE via pkgforge `uruntime`, with extract-and-run fallback.
 - Bundles glibc/`ld-linux`, WebKitGTK 4.1, GTK3, GStreamer libraries,
-  `libxkbcommon`, fontconfig, DejaVu fonts, CA certificates, hyphen
-  dictionaries and other runtime dependencies.
+  `libxkbcommon`, fontconfig, CA certificates, hyphen dictionaries and other
+  runtime dependencies via `quick-sharun`.
 - Bundles debloated Mesa/Vulkan (`get-debloated-pkgs --add-common --prefer-nano`)
   so it does not depend on the host Mesa version. A GPU/render node is required;
   debloated Mesa omits LLVM `llvmpipe`.
@@ -56,27 +56,14 @@ chmod +x RSCode-*-anylinux-x86_64.AppImage
 - Publishes a new GitHub release and updates `LATEST_VERSION` via
   `pkgforge-dev/make-stable-appimage-release`.
 
-## Local build and test
+## Local build
 
-Build in a fresh pkgforge Arch Linux container:
-
-```sh
-./build-in-docker.sh
-```
-
-Smoke-test the resulting AppImage in a clean Arch container with only Sway
-installed (headless Wayland + `/dev/dri`):
+Builds run in `ghcr.io/pkgforge-dev/archlinux:latest`. After running
+`pkgforge-dev/anylinux-setup-action`, run:
 
 ```sh
-./test-in-docker.sh
-```
-
-Host check:
-
-```sh
-./dist/RSCode-*-anylinux-x86_64.AppImage --version
-timeout 10s ./dist/RSCode-*-anylinux-x86_64.AppImage \
-  --no-sandbox --user-data-dir=/tmp/rscode-data
+/bin/sh ./get-dependencies.sh
+/bin/sh ./make-appimage.sh
 ```
 
 ## Files
@@ -85,10 +72,8 @@ timeout 10s ./dist/RSCode-*-anylinux-x86_64.AppImage \
   packages (`webkit2gtk-4.1-mini`, Mesa/Vulkan, GTK3, ICU, etc.), downloads
   and extracts the upstream RSCode tarball, and writes `~/version`.
 - `make-appimage.sh` — template-style script: deploys dependencies with
-  `quick-sharun`, fixes bundled fontconfig discovery, builds the AppImage with
-  update info and runs `quick-sharun --simple-test`.
-- `build-in-docker.sh` — local Docker build helper matching CI.
-- `test-in-docker.sh` — clean-container smoke test.
+  `quick-sharun`, builds the AppImage with update info and runs
+  `quick-sharun --simple-test`.
 - `.github/workflows/appimage.yml` — build, upstream check, release workflow.
 
 ## Credits

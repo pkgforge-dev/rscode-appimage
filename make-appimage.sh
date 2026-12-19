@@ -12,11 +12,6 @@ export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}
 quick-sharun ./AppDir/bin/*
 
 # Additional changes can be done in between here
-# Fontconfig reads AppDir/etc/fonts/fonts.conf, which only lists host font
-# directories. Add the fonts quick-sharun copied into AppDir/share/fonts.
-sed -i '/^<fontconfig>$/a\	<dir prefix="relative">../../share/fonts</dir>' \
-	./AppDir/etc/fonts/fonts.conf
-echo 'FONTCONFIG_FILE=${SHARUN_DIR}/etc/fonts/fonts.conf' >> ./AppDir/.env
 
 # Turn AppDir into AppImage
 quick-sharun --make-appimage
