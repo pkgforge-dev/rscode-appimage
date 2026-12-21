@@ -46,7 +46,7 @@ chmod +x RSCode-*-anylinux-x86_64.AppImage
 `.github/workflows/appimage.yml` keeps the package up to date:
 
 - Runs on every push to `main`, every 6 hours on a schedule, and manually via
-  `workflow_dispatch` (optionally with a specific upstream `version`).
+  `workflow_dispatch`.
 - Resolves the latest stable [upstream RSCode release](https://github.com/rokartur/rscode/releases)
   from the GitHub API.
 - On scheduled runs, skips the build when `LATEST_VERSION` already matches the

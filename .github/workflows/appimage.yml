@@ -10,19 +10,13 @@ on:
   schedule:
     # Check upstream RSCode releases every 6 hours
     - cron: "0 */6 * * *"
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Upstream RSCode version without leading v (empty = latest stable)"
-        required: false
-        default: ""
+  workflow_dispatch: {}
 
 jobs:
   prepare:
     name: Resolve upstream version
     runs-on: ubuntu-24.04
     outputs:
-      version: ${{ steps.resolve.outputs.version }}
       build: ${{ steps.resolve.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,15 +24,11 @@ jobs:
         id: resolve
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_VERSION: ${{ github.event.inputs.version }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -eu
-          version="${INPUT_VERSION#v}"
-          if [ -z "$version" ]; then
-            tag=$(gh api repos/rokartur/rscode/releases/latest --jq '.tag_name')
-            version="${tag#v}"
-          fi
+          tag=$(gh api repos/rokartur/rscode/releases/latest --jq '.tag_name')
+          version="${tag#v}"
           if [ -z "$version" ] || [ "$version" = "null" ]; then
             echo "ERROR: could not resolve upstream RSCode release" >&2
             exit 1
@@ -51,7 +41,6 @@ jobs:
           else
             echo "Building RSCode $version"
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "build=$build" >> "$GITHUB_OUTPUT"
 
   build:
@@ -70,8 +59,6 @@ jobs:
       - name: Preparing Container
         uses: pkgforge-dev/anylinux-setup-action@ba7321e11074f9e387a0634e653d09b115d576cd # v6
       - name: Install Dependencies
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
         run: /bin/sh ./get-dependencies.sh
       - name: Make AppImage
         run: /bin/sh ./make-appimage.sh

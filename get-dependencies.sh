@@ -20,40 +20,22 @@ get-debloated-pkgs --add-common --prefer-nano webkit2gtk-4.1-mini
 
 echo "Downloading RSCode..."
 echo "---------------------------------------------------------------"
-if [ -z "${VERSION:-}" ]; then
-	if [ -n "${GITHUB_TOKEN:-}" ]; then
-		_tag=$(curl -fsSL \
-			-H "Authorization: Bearer $GITHUB_TOKEN" \
-			-H "Accept: application/vnd.github+json" \
-			https://api.github.com/repos/rokartur/rscode/releases/latest \
-			| jq -r '.tag_name')
-	else
-		_tag=$(curl -fsSL \
-			-H "Accept: application/vnd.github+json" \
-			https://api.github.com/repos/rokartur/rscode/releases/latest \
-			| jq -r '.tag_name')
-	fi
-	VERSION=${_tag#v}
-fi
-if [ -z "${VERSION:-}" ] || [ "$VERSION" = "null" ]; then
-	echo "ERROR: Could not resolve upstream RSCode version" >&2
-	exit 1
-fi
-VERSION=${VERSION#v}
-
 case "$ARCH" in
-	x86_64)  UPSTREAM_ARCH=x64;;
-	aarch64) UPSTREAM_ARCH=arm64;;
+	x86_64)  farch=x64;;
+	aarch64) farch=arm64;;
 	*) echo "Unsupported architecture: $ARCH" >&2; exit 1;;
 esac
-TARBALL="RSCode-$VERSION-linux-$UPSTREAM_ARCH.tar.gz"
-UPSTREAM_URL="https://github.com/rokartur/rscode/releases/download/v$VERSION/$TARBALL"
 
-wget --retry-connrefused --tries=30 -O "/tmp/$TARBALL" "$UPSTREAM_URL"
+TARBALL_LINK=$(wget --retry-connrefused --tries=30 -qO- \
+	https://api.github.com/repos/rokartur/rscode/releases/latest \
+	| sed 's/[()",{} ]/\n/g' \
+	| grep -o -m 1 "https.*/RSCode-.*-linux-$farch.tar.gz")
+
+wget --retry-connrefused --tries=30 "$TARBALL_LINK" -O ./"${TARBALL_LINK##*/}"
 
 mkdir -p ./AppDir/bin
-tar -xzf "/tmp/$TARBALL" -C ./AppDir/bin --strip-components=1
-rm -f "/tmp/$TARBALL"
+tar -xzf ./"${TARBALL_LINK##*/}" -C ./AppDir/bin --strip-components=1
+rm -f ./"${TARBALL_LINK##*/}"
 
 # Metadata ships inside the archive
 mv ./AppDir/bin/com.rokartur.rscode.desktop ./AppDir/
@@ -62,4 +44,4 @@ mv ./AppDir/bin/rscode.png ./AppDir/rscode.png
 # sidecar; downscale it so desktop integration and thumbnails still work
 magick ./AppDir/rscode.png -resize 256x256 -depth 8 -strip ./AppDir/rscode.png
 
-echo "$VERSION" > ~/version
+echo "$TARBALL_LINK" | awk -F'/' '{gsub(/^v/, "", $(NF-1)); print $(NF-1); exit}' > ~/version
