@@ -26,10 +26,18 @@ case "$ARCH" in
 	*) echo "Unsupported architecture: $ARCH" >&2; exit 1;;
 esac
 
-TARBALL_LINK=$(wget --retry-connrefused --tries=30 -qO- \
-	https://api.github.com/repos/rokartur/rscode/releases/latest \
-	| sed 's/[()",{} ]/\n/g' \
-	| grep -o -m 1 "https.*/RSCode-.*-linux-$farch.tar.gz")
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+	TARBALL_LINK=$(wget --retry-connrefused --tries=30 -qO- \
+		--header="Authorization: Bearer $GITHUB_TOKEN" \
+		https://api.github.com/repos/rokartur/rscode/releases/latest \
+		| sed 's/[()",{} ]/\n/g' \
+		| grep -o -m 1 "https.*/RSCode-.*-linux-$farch.tar.gz")
+else
+	TARBALL_LINK=$(wget --retry-connrefused --tries=30 -qO- \
+		https://api.github.com/repos/rokartur/rscode/releases/latest \
+		| sed 's/[()",{} ]/\n/g' \
+		| grep -o -m 1 "https.*/RSCode-.*-linux-$farch.tar.gz")
+fi
 
 wget --retry-connrefused --tries=30 "$TARBALL_LINK" -O ./"${TARBALL_LINK##*/}"
 

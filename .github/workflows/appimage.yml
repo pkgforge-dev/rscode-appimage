@@ -59,6 +59,8 @@ jobs:
       - name: Preparing Container
         uses: pkgforge-dev/anylinux-setup-action@ba7321e11074f9e387a0634e653d09b115d576cd # v6
       - name: Install Dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: /bin/sh ./get-dependencies.sh
       - name: Make AppImage
         run: /bin/sh ./make-appimage.sh
