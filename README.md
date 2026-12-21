@@ -1,7 +1,7 @@
 # RSCode AppImage
 
-[![Build Status](https://github.com/psadi/rscode-appimage/actions/workflows/appimage.yml/badge.svg)](https://github.com/psadi/rscode-appimage/actions/workflows/appimage.yml)
-[![Latest Release](https://img.shields.io/github/v/release/psadi/rscode-appimage?sort=semver&display_name=release&label=release)](https://github.com/psadi/rscode-appimage/releases/latest)
+[![Build Status](https://github.com/pkgforge-dev/rscode-appimage/actions/workflows/appimage.yml/badge.svg)](https://github.com/pkgforge-dev/rscode-appimage/actions/workflows/appimage.yml)
+[![Latest Release](https://img.shields.io/github/v/release/pkgforge-dev/rscode-appimage?sort=semver&display_name=release&label=release)](https://github.com/pkgforge-dev/rscode-appimage/releases/latest)
 
 Unofficial portable Linux AppImage for
 [RSCode](https://github.com/rokartur/rscode), repacked from the upstream
@@ -16,7 +16,7 @@ Mesa/Vulkan packages.
 ## Download
 
 Grab the latest AppImage (and optional `.zsync` delta metadata) from
-[Releases](https://github.com/psadi/rscode-appimage/releases/latest):
+[Releases](https://github.com/pkgforge-dev/rscode-appimage/releases/latest):
 
 - `RSCode-<version>-anylinux-x86_64.AppImage`
 - `RSCode-<version>-anylinux-aarch64.AppImage`
