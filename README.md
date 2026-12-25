@@ -1,83 +1,168 @@
-# RSCode AppImage
+<h1><p align="center">
+  <img src="./assets/rscode.png" alt="RSCode Logo" width="128">
+  <img src="./assets/appimage.png" alt="AppImage Logo" width="128">
+  <br>RSCode AppImage<br>
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT">
+  <img src="https://github.com/pkgforge-dev/rscode-appimage/actions/workflows/appimage.yml/badge.svg" alt="Build Status">
+  <img src="https://img.shields.io/github/v/release/pkgforge-dev/rscode-appimage" alt="GitHub Release">
+  <img src="https://img.shields.io/github/release-date/pkgforge-dev/rscode-appimage" alt="GitHub Release Date">
+  <img src="https://img.shields.io/github/downloads/pkgforge-dev/rscode-appimage/total" alt="GitHub Downloads (all assets, all releases)">
+  <img src="https://img.shields.io/github/downloads/pkgforge-dev/rscode-appimage/latest/total" alt="GitHub Downloads (all assets, latest release)">
+</p></h1>
 
-[![Build Status](https://github.com/pkgforge-dev/rscode-appimage/actions/workflows/appimage.yml/badge.svg)](https://github.com/pkgforge-dev/rscode-appimage/actions/workflows/appimage.yml)
-[![Latest Release](https://img.shields.io/github/v/release/pkgforge-dev/rscode-appimage?sort=semver&display_name=release&label=release)](https://github.com/pkgforge-dev/rscode-appimage/releases/latest)
+This repository provides build scripts to create a Universal AppImage for [RSCode](https://github.com/rokartur/rscode). This unofficial build offers an executable AppImage compatible with any Linux distribution (Including musl based).
 
-Unofficial portable Linux AppImage for
-[RSCode](https://github.com/rokartur/rscode), repacked from the upstream
-prebuilt release archive using
-[pkgforge-dev/TEMPLATE-AppImage](https://github.com/pkgforge-dev/TEMPLATE-AppImage)
-(`quick-sharun`, `sharun`, uruntime + DwarFS).
+It repacks the upstream prebuilt Linux release archive with [quick-sharun](https://github.com/pkgforge-dev/Anylinux-AppImages/blob/main/useful-tools/quick-sharun.sh) and debloated packages, with no compilation required.
 
-No compilation is done: the upstream Linux tarball is unpacked and its desktop
-entry and icon are reused. Graphics libraries come from pkgforge's debloated
-Mesa/Vulkan packages.
+**RSCode Source Code:** [Click Here](https://github.com/rokartur/rscode)
 
-## Download
+## 🚀 Quick Start
 
-Grab the latest AppImage (and optional `.zsync` delta metadata) from
-[Releases](https://github.com/pkgforge-dev/rscode-appimage/releases/latest):
+1. Download the latest AppImage from the [releases](https://github.com/pkgforge-dev/rscode-appimage/releases) section.
+2. Follow the installation instructions below to run the AppImage.
 
-- `RSCode-<version>-anylinux-x86_64.AppImage`
-- `RSCode-<version>-anylinux-aarch64.AppImage`
-- `RSCode-<version>-anylinux-<arch>.AppImage.zsync`
+## 📦 Builds
 
-```sh
-chmod +x RSCode-*-anylinux-x86_64.AppImage
-./RSCode-*-anylinux-x86_64.AppImage
+1. RSCode AppImages are available for both **x86_64** and **aarch64** systems.
+1. Stable builds follow the latest [upstream RSCode release](https://github.com/rokartur/rscode/releases).
+1. A scheduled workflow checks for new upstream releases every **6 hours** and automatically builds and publishes both architectures when a new version is available.
+
+## ⚙️ Installation
+
+<details>
+  <summary><b>Command Line (Manual)</b></summary>
+
+Run the following commands in your terminal:
+
+```bash
+# Download the latest AppImage package from releases
+VERSION=1.151.0.5
+ARCH=x86_64
+wget "https://github.com/pkgforge-dev/rscode-appimage/releases/latest/download/RSCode-${VERSION}-anylinux-${ARCH}.AppImage"
+
+# Make the AppImage executable
+chmod +x RSCode-${VERSION}-anylinux-${ARCH}.AppImage
+
+# Run the AppImage
+./RSCode-${VERSION}-anylinux-${ARCH}.AppImage
+
+# Optionally, add the AppImage to your PATH for easier access
+
+# With sudo for system wide availability
+sudo install ./RSCode-${VERSION}-anylinux-${ARCH}.AppImage /usr/local/bin/rscode
+
+# Without sudo, XDG base spec mandate
+install ./RSCode-${VERSION}-anylinux-${ARCH}.AppImage $HOME/.local/bin/rscode
+
+# Now you can run RSCode from anywhere using the command:
+rscode
 ```
 
-## Features
+</details>
 
-- Works without FUSE via pkgforge `uruntime`, with extract-and-run fallback.
-- Bundles glibc/`ld-linux`, WebKitGTK 4.1, GTK3, GStreamer libraries,
-  `libxkbcommon`, fontconfig, CA certificates, hyphen dictionaries and other
-  runtime dependencies via `quick-sharun`.
-- Bundles debloated Mesa/Vulkan (`get-debloated-pkgs --add-common --prefer-nano`)
-  so it does not depend on the host Mesa version. A GPU/render node is required;
-  debloated Mesa omits LLVM `llvmpipe`.
-- Includes zsync update metadata and pkgforge's `self-updater.hook`, so
-  AppImageUpdate-compatible tools can update in place.
-- Uses debloated `webkit2gtk-4.1-mini` and Mesa/Vulkan packages.
-- Archived at ~204.6 MiB, smaller than the official ~217 MiB AppImage.
+<details>
+  <summary><b>Command Line (Automatic)</b></summary>
 
-## Automated upstream tracking
+RSCode AppImage can be accessed through [**Soar**](https://github.com/pkgforge/soar) or [**AM**](https://github.com/ivan-hc/AM)/[**AppMan**](https://github.com/ivan-hc/AppMan). These tools automate the installation process, configure the PATH, and integrate with your desktop environment when installing AppImages.
 
-`.github/workflows/appimage.yml` keeps the package up to date:
+1. Using [**Soar**](https://github.com/pkgforge/soar)
 
-- Runs on every push to `main`, every 6 hours on a schedule, and manually via
-  `workflow_dispatch`.
-- Resolves the latest stable [upstream RSCode release](https://github.com/rokartur/rscode/releases)
-  from the GitHub API.
-- On scheduled runs, skips the build when `LATEST_VERSION` already matches the
-  latest upstream version.
-- Builds `x86_64` and `aarch64` AppImages inside
-  `ghcr.io/pkgforge-dev/archlinux:latest` and tests them.
-- Publishes a new GitHub release and updates `LATEST_VERSION` via
-  `pkgforge-dev/make-stable-appimage-release`.
+   ```bash
+   # Install
+   soar install rscode
 
-## Local build
+   # Upgrade
+   soar update rscode
 
-Builds run in `ghcr.io/pkgforge-dev/archlinux:latest`. After running
-`pkgforge-dev/anylinux-setup-action`, run:
+   # Uninstall
+   soar remove rscode
+   ```
 
-```sh
-/bin/sh ./get-dependencies.sh
-/bin/sh ./make-appimage.sh
-```
+1. Using [**AM**](https://github.com/ivan-hc/AM) or [**AppMan**](https://github.com/ivan-hc/AppMan) _(Choose one as appropriate)_
 
-## Files
+   ```bash
+   # Install
+   am -i rscode
 
-- `get-dependencies.sh` — installs Arch build dependencies and debloated
-  packages (`webkit2gtk-4.1-mini`, Mesa/Vulkan, GTK3, ICU, etc.), downloads
-  and extracts the upstream RSCode tarball, and writes `~/version`.
-- `make-appimage.sh` — template-style script: deploys dependencies with
-  `quick-sharun`, builds the AppImage with update info and runs
-  `quick-sharun --simple-test`.
-- `.github/workflows/appimage.yml` — build, upstream check, release workflow.
+   # Upgrade
+   am -u rscode
 
-## Credits
+   # Uninstall
+   am -r rscode
+   ```
 
-- [RSCode](https://github.com/rokartur/rscode) by rokartur
-- [pkgforge-dev/TEMPLATE-AppImage](https://github.com/pkgforge-dev/TEMPLATE-AppImage)
-  and [Anylinux-AppImages](https://github.com/pkgforge-dev/Anylinux-AppImages)
+_Note: Ensure you have the necessary permissions to run these commands. For more detailed usage, refer to the documentation of each tool._
+
+</details>
+
+<details>
+  <summary><b>Graphical (Manual)</b></summary>
+
+1. Download the latest AppImage package from the [releases](https://github.com/pkgforge-dev/rscode-appimage/releases) section.
+2. Locate the downloaded file in your file explorer (e.g., Nautilus, Thunar, PCManFM).
+3. Right-click the downloaded file and select **Properties**.
+4. Navigate to the **Permissions** tab and check the box that says **Allow executing file as program/Executable as Program**.
+5. Close the properties window and double-click the AppImage file to run it.
+
+<p align="center">
+  <img src="./assets/1.png" alt="Step 1" width="384" style="margin-right: 10px;">
+  <img src="./assets/2.png" alt="Step 2" width="384">
+</p>
+
+</details>
+
+<details>
+  <summary><b>Graphical (Automatic)</b></summary>
+
+RSCode AppImage can easily be managed using graphical tools such as [AppManager](https://github.com/kem-a/AppManager) and [Gear Lever](https://github.com/mijorus/gearlever).
+
+1. **Using [AppManager](https://github.com/kem-a/AppManager)**
+   - Download the latest AppImage package from the [releases](https://github.com/pkgforge-dev/rscode-appimage/releases) section.
+   - Simply drag and drop the files from your file manager into the AppManager application.
+   - Follow the on-screen instructions to configure the setup as a one-time installation process.
+
+2. **Using [Gear Lever](https://github.com/mijorus/gearlever)**
+   - Download the latest AppImage package from the [releases](https://github.com/pkgforge-dev/rscode-appimage/releases) section.
+   - Simply drag and drop the files from your file manager into the Gear Lever application.
+   - Follow the on-screen instructions to configure the setup as a one-time installation process.
+
+> **🛈 NOTE**
+> Ensure the necessary prerequisites are satisfied for these applications. For more detailed usage, refer to the documentation of each tool
+
+> **🛈 NOTE**
+  Gearlever does not support delta updates with zsync and you may need to give it the URL to update manually.
+
+> **🛈 NOTE**
+  Gearlever does not have official AppImage releases. You can use [this one](https://github.com/pkgforge-dev/Gear-Lever-AppImage) however.
+
+   </details>
+
+## ⏫ Updating
+
+Since AppImages are self-contained executables, there is no formal installation process beyond setting executable permissions.
+
+<details>
+  <summary><b>Update (Manual)</b></summary>
+
+1. Download the latest AppImage package from the [releases](https://github.com/pkgforge-dev/rscode-appimage/releases) section.
+1. Follow the same steps as in the [Installation](#installation) section to make it executable and run it.
+
+</details>
+
+<details>
+  <summary><b>Update (Automatic)</b></summary>
+
+1. Use [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) which reads the update information in the AppImage. This is a low level tool.
+1. Use a higher level tool that uses AppImageUpdate, like [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher), [AM](https://github.com/ivan-hc/AM) or [appimaged](https://github.com/probonopd/go-appimage/blob/master/src/appimaged/README.md) daemon, these tools also automatically handle desktop integration.
+
+</details>
+
+## 🛠️ Troubleshooting
+
+See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for known issues and fixes.
+
+## 🤝 Contributing
+
+Contributions & Bugfixes are welcome. If you like to contribute, please feel free to fork the repository and submit a pull request.
+
+For any questions or discussions, please open an issue in the repository.
